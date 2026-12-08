@@ -1,4 +1,5 @@
 import 'package:baybayingo/main.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,7 +38,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the home menu scrolls in a short mobile viewport', (
+  testWidgets('the home menu scrolls without a scrollbar in a short viewport', (
     tester,
   ) async {
     setViewport(tester, const Size(390, 400));
@@ -47,6 +48,7 @@ void main() {
     final about = find.widgetWithText(ElevatedButton, 'About App');
     final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
     expect(scroll.position.maxScrollExtent, greaterThan(0));
+    expect(find.byType(Scrollbar), findsNothing);
     expect(tester.getSize(about).width, 350);
 
     await tester.ensureVisible(about);
@@ -56,5 +58,5 @@ void main() {
 
     expect(find.byType(AppBar), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 }

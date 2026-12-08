@@ -50,12 +50,17 @@ class HomePage extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 500),
             child: LayoutBuilder(
-              builder: (context, viewport) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: viewport.maxHeight),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: _buildContent(context),
+              builder: (context, viewport) => ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context).copyWith(
+                  scrollbars: false,
+                ),
+                child: SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: viewport.maxHeight),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      child: _buildContent(context),
+                    ),
                   ),
                 ),
               ),
@@ -108,7 +113,6 @@ class HomePage extends StatelessWidget {
               );
             }),
             const SizedBox(height: 20),
-
             _buildButton('Learn Baybayin', () {
               Navigator.push(
                 context,
@@ -118,7 +122,6 @@ class HomePage extends StatelessWidget {
               );
             }),
             const SizedBox(height: 20),
-
             _buildButton('Baybayin Quiz', () {
               Navigator.push(
                 context,
@@ -128,7 +131,6 @@ class HomePage extends StatelessWidget {
               );
             }),
             const SizedBox(height: 20),
-
             _buildButton('About App', () {
               Navigator.push(
                 context,
