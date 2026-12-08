@@ -57,12 +57,14 @@ class LearnBaybayinPage extends StatelessWidget {
                             color: Color(0xFF2F6B3F), size: 24),
                       ),
                       const SizedBox(width: 10),
-                      const Text(
-                        'Baybayin Chart',
-                        style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF2F6B3F)),
+                      const Flexible(
+                        child: Text(
+                          'Baybayin Chart',
+                          style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF2F6B3F)),
+                        ),
                       ),
                     ],
                   ),

@@ -1,30 +1,60 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:baybayingo/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:baybayingo/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  void setViewport(WidgetTester tester, Size size) {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = size;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+  }
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('desktop keeps the home menu and lesson pages centered', (
+    tester,
+  ) async {
+    setViewport(tester, const Size(1440, 900));
+    await tester.pumpWidget(const BaybayinApp());
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    final learn = find.widgetWithText(ElevatedButton, 'Learn Baybayin');
+    expect(tester.getSize(learn).width, 500);
+    expect(tester.getCenter(learn).dx, 720);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(learn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Baybayin Chart'), findsOneWidget);
+    final lesson = find.byType(Scaffold);
+    expect(tester.getSize(lesson).width, 800);
+    expect(tester.getCenter(lesson).dx, 720);
+
+    tester.view.physicalSize = const Size(390, 760);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Baybayin Chart'), findsOneWidget);
+    expect(tester.getSize(lesson).width, 390);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the home menu scrolls in a short mobile viewport', (
+    tester,
+  ) async {
+    setViewport(tester, const Size(390, 400));
+    await tester.pumpWidget(const BaybayinApp());
+    await tester.pumpAndSettle();
+
+    final about = find.widgetWithText(ElevatedButton, 'About App');
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
+    expect(scroll.position.maxScrollExtent, greaterThan(0));
+    expect(tester.getSize(about).width, 350);
+
+    await tester.ensureVisible(about);
+    await tester.pumpAndSettle();
+    await tester.tap(about);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
